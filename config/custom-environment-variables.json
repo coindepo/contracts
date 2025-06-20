@@ -1,0 +1,28 @@
+{
+  "INFURA_KEY": "INFURA_KEY",
+  "DEPLOYER_KEY": "DEPLOYER_KEY",
+  "OPERATOR_KEY": "OPERATOR_KEY",
+  "GAS_PRICE": "GAS_PRICE",
+  "LOGGING": { "__name": "LOGGING", "__format": "boolean" },
+  "DEPLOY": {},
+  "SCRIPTS": {},
+  "EXPLORER_API_KEY": {
+    "ETHERSCAN": "EXPLORER_API_KEY_ETHERSCAN"
+  },
+  "FORK": {
+    "ENABLED": { "__name": "FORK_ENABLED", "__format": "boolean" },
+    "PROVIDER_URI": "FORK_PROVIDER_URI"
+  },
+  "GAS_REPORTER": {
+    "ENABLED": { "__name": "GAS_REPORTER_ENABLED", "__format": "boolean" },
+    "COINMARKETCAP_API_KEY": "GAS_REPORTER_COINMARKETCAP_API_KEY",
+    "CURRENCY": "GAS_REPORTER_CURRENCY",
+    "TOKEN": "GAS_REPORTER_TOKEN",
+    "GAS_PRICE_API": "GAS_REPORTER_GAS_PRICE_API"
+  },
+  "DOCGEN": {
+    "OUT_DIR": "DOCGEN_OUT_DIR",
+    "CLEAR": { "__name": "DOCGEN_CLEAR", "__format": "boolean" },
+    "RUN_ON_COMPILE": { "__name": "DOCGEN_RUN_ON_COMPILE", "__format": "boolean" }
+  }
+}
