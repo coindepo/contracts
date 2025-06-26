@@ -5,7 +5,17 @@ declare module "config" {
   export const GAS_PRICE: number | string;
   export const LOGGING: boolean;
 
-  export const DEPLOY: Record<string, never>;
+  export interface Deploy {
+    readonly COINDEPO_TOKEN: {
+      readonly NAME: string;
+      readonly SYMBOL: string;
+      readonly LZ_ENDPOINT: null | string;
+      readonly OWNER: null | string;
+      readonly PREMINT_AMOUNT: string | bigint;
+    };
+  }
+
+  export const DEPLOY: Deploy;
   export const SCRIPTS: Record<string, never>;
 
   export const EXPLORER_API_KEY: {
