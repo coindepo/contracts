@@ -68,6 +68,11 @@ interface ICoindepoPoolsVesting {
     error InvalidPoolInitialUnlockX18();
 
     /**
+     * @notice Indicates that the provided vesting count is zero.
+     */
+    error InvalidVesting();
+
+    /**
      * @notice Indicates that a pool with the specified name already exists.
      */
     error PoolAlreadyExists();
@@ -75,7 +80,7 @@ interface ICoindepoPoolsVesting {
     /**
      * @notice Indicates that no vesting pools have been created yet.
      */
-    error NoVestings();
+    error NoPools();
 
     /**
      * @notice Indicates that vesting has not started yet.

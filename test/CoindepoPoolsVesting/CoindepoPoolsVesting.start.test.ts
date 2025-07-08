@@ -1,0 +1,132 @@
+import { expect } from "chai";
+import { ethers } from "hardhat";
+import { ContractTransactionResponse, parseEther } from "ethers";
+import { loadFixture, time } from "@nomicfoundation/hardhat-network-helpers";
+import { SignerWithAddress } from "@nomicfoundation/hardhat-ethers/signers";
+import {
+  CoinDepoPoolsVestingConstructorArgs,
+  DeployPoolsVestingResult,
+  deployCoinDepoPoolsVesting,
+} from "./CoindepoPoolsVesting.fixture.test";
+import { CoindepoPoolsVesting, CoinDepoToken, ICoindepoPoolsVesting } from "@contracts";
+import { ONE_DAY } from "@test-utils";
+
+describe("Method: start: ", () => {
+  let adminAccount: SignerWithAddress, notAdminAccount: SignerWithAddress, beneficiaryAccount: SignerWithAddress;
+  let admin: string, notAdmin: string, beneficiary: string;
+  let constructorArgs: CoinDepoPoolsVestingConstructorArgs;
+
+  before(async () => {
+    [adminAccount, notAdminAccount, beneficiaryAccount] = await ethers.getSigners();
+    [admin, notAdmin, beneficiary] = [adminAccount, notAdminAccount, beneficiaryAccount].map(
+      (account) => account.address,
+    );
+    constructorArgs = {
+      admin,
+      coinDepoToken: null,
+    };
+  });
+
+  async function deployFixture(): Promise<
+    DeployPoolsVestingResult & { defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct }
+  > {
+    const deployResult = await deployCoinDepoPoolsVesting(adminAccount, constructorArgs);
+
+    const DEFAULT_POOL_PARAMS: ICoindepoPoolsVesting.PoolParamsStruct = {
+      poolName: ethers.encodeBytes32String("Team"),
+      beneficiary,
+      amount: parseEther("120000000"),
+      initialUnlockX18: parseEther("0.05"), // 5%
+      initialUnlockDelay: ONE_DAY * 365,
+      vesting: 19,
+    };
+
+    return { defaultPoolParams: DEFAULT_POOL_PARAMS, ...deployResult };
+  }
+
+  describe("When one of parameters is incorrect", () => {
+    describe("When the caller is not the admin of the contract", () => {
+      it("should revert with OwnableUnauthorizedAccount", async () => {
+        const { coinDepoPoolsVesting } = await loadFixture(deployFixture);
+
+        const ADMIN_ROLE = await coinDepoPoolsVesting.ADMIN_ROLE();
+
+        await expect(coinDepoPoolsVesting.connect(notAdminAccount).start())
+          .to.be.revertedWithCustomError(coinDepoPoolsVesting, "AccessControlUnauthorizedAccount")
+          .withArgs(notAdmin, ADMIN_ROLE);
+      });
+    });
+
+    describe("When the vesting has already started", () => {
+      it("should revert with AlreadyStarted", async () => {
+        const { coinDepoPoolsVesting, coinDepoToken, defaultPoolParams } = await loadFixture(deployFixture);
+
+        await coinDepoToken.approve(coinDepoPoolsVesting.target, defaultPoolParams.amount);
+        await coinDepoPoolsVesting.createPool(defaultPoolParams);
+        await coinDepoPoolsVesting.start();
+
+        await expect(coinDepoPoolsVesting.start()).to.be.revertedWithCustomError(
+          coinDepoPoolsVesting,
+          "AlreadyStarted",
+        );
+      });
+    });
+
+    describe("When there are no pools created", () => {
+      it("should revert with NoPools", async () => {
+        const { coinDepoPoolsVesting } = await loadFixture(deployFixture);
+
+        await expect(coinDepoPoolsVesting.start()).to.be.revertedWithCustomError(coinDepoPoolsVesting, "NoPools");
+      });
+    });
+  });
+
+  describe("When all parameters correct", () => {
+    let coinDepoPoolsVesting: CoindepoPoolsVesting;
+    let coinDepoToken: CoinDepoToken;
+    let defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct;
+    let expectedStartedAt: bigint;
+    let result: ContractTransactionResponse;
+
+    before(async () => {
+      const snapshot = await loadFixture(deployFixture);
+      coinDepoPoolsVesting = snapshot.coinDepoPoolsVesting;
+      coinDepoToken = snapshot.coinDepoToken;
+      defaultPoolParams = snapshot.defaultPoolParams;
+
+      await coinDepoPoolsVesting.createPool(defaultPoolParams);
+      await coinDepoToken.approve(coinDepoPoolsVesting.target, defaultPoolParams.amount);
+      expectedStartedAt = BigInt(await time.latest()) + 1n;
+    });
+
+    it("should be success", async () => {
+      result = await coinDepoPoolsVesting.start();
+    });
+
+    it("should be a start status equal to expected", async () => {
+      const actualStartStatus = await coinDepoPoolsVesting.started();
+      expect(actualStartStatus).to.equal(true);
+    });
+
+    it("should be a start time equal to expected", async () => {
+      const actualStartedAt = await coinDepoPoolsVesting.startedAt();
+      expect(actualStartedAt).to.equal(expectedStartedAt);
+    });
+
+    it("should change the balances of coindepo token correctly", async () => {
+      await expect(result).to.changeTokenBalances(
+        coinDepoToken,
+        [admin, coinDepoPoolsVesting.target],
+        [`-${defaultPoolParams.amount}`, defaultPoolParams.amount],
+      );
+    });
+
+    describe("Should emit events", () => {
+      it("Events VestingStarted", async () => {
+        await expect(result)
+          .to.emit(coinDepoPoolsVesting, "VestingStarted")
+          .withArgs(defaultPoolParams.amount, expectedStartedAt);
+      });
+    });
+  });
+});

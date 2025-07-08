@@ -95,7 +95,7 @@ contract CoindepoPoolsVesting is ICoindepoPoolsVesting, AccessControl {
      */
     function start() external onlyRole(ADMIN_ROLE) onlyNotStarted returns (uint256 startedAt_) {
         uint256 totalLockAmount_ = _totalLockAmount;
-        require(totalLockAmount_ != 0, NoVestings());
+        require(totalLockAmount_ != 0, NoPools());
         _started = true;
         _startedAt = startedAt_ = block.timestamp;
         coinDepoToken.transferFrom(msg.sender, address(this), totalLockAmount_);
@@ -149,7 +149,8 @@ contract CoindepoPoolsVesting is ICoindepoPoolsVesting, AccessControl {
         require(params.poolName != bytes32(0), InvalidPoolName());
         require(params.beneficiary != address(0), InvalidAddress());
         require(params.amount != 0, InvalidPoolAmount());
-        require(params.initialUnlockX18 != 0, InvalidPoolInitialUnlockX18());
+        require(params.initialUnlockX18 != 0 && params.initialUnlockX18 <= 1e18, InvalidPoolInitialUnlockX18());
+        require(params.vesting != 0, InvalidVesting());
         Pool storage pool = _pools[params.poolName];
         require(pool.amount == 0, PoolAlreadyExists());
         pool.beneficiary = params.beneficiary;
