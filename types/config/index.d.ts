@@ -13,6 +13,10 @@ declare module "config" {
       readonly OWNER: null | string;
       readonly PREMINT_AMOUNT: string | bigint;
     };
+    readonly COINDEPO_POOLS_VESTING: {
+      readonly ADMIN: null | string;
+      readonly COINDEPO_TOKEN: null | string;
+    };
   }
 
   export const DEPLOY: Deploy;

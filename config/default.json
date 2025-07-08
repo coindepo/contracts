@@ -11,6 +11,10 @@
       "LZ_ENDPOINT": null,
       "OWNER": null,
       "PREMINT_AMOUNT": "1000000000000000000000000000"
+    },
+    "COINDEPO_POOLS_VESTING": {
+      "ADMIN": null,
+      "COINDEPO_TOKEN": null
     }
   },
   "SCRIPTS": {},
