@@ -11,7 +11,27 @@ This repo will have a code of CoinDepo Smart Contracts.
   "OPERATOR_KEY": "",
   "GAS_PRICE": "auto",
   "LOGGING": true,
-  "DEPLOY": {},
+  "DEPLOY": {
+    "COINDEPO_TOKEN": {
+      "NAME": "CoinDepo Token",
+      "SYMBOL": "COINDEPO",
+      "LZ_ENDPOINT": null,
+      "OWNER": null,
+      "PREMINT_AMOUNT": "1000000000000000000000000000"
+    },
+    "COINDEPO_POOLS_VESTING": {
+      "ADMIN": null,
+      "COINDEPO_TOKEN": null
+    },
+    "COINDEPO_SALE_DISTRIBUTION": {
+      "ADMIN": null,
+      "COINDEPO_TOKEN": null,
+      "PHASE_ONE_TOTAL_X18": "250000000000000000",
+      "PHASE_ONE_DURATION": 7776000,
+      "PHASE_TWO_TOTAL_WINDOWS": 20,
+      "PHASE_TWO_WINDOW_X18": 50000000000000000
+    }
+  },
   "SCRIPTS": {},
   "EXPLORER_API_KEY": {
     "ETHERSCAN": ""
