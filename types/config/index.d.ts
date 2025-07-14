@@ -17,6 +17,14 @@ declare module "config" {
       readonly ADMIN: null | string;
       readonly COINDEPO_TOKEN: null | string;
     };
+    readonly COINDEPO_SALE_DISTRIBUTION: {
+      readonly ADMIN: null | string;
+      readonly COINDEPO_TOKEN: null | string;
+      readonly PHASE_ONE_TOTAL_X18: string | bigint;
+      readonly PHASE_ONE_DURATION: number;
+      readonly PHASE_TWO_TOTAL_WINDOWS: number;
+      readonly PHASE_TWO_WINDOW_X18: string | bigint;
+    };
   }
 
   export const DEPLOY: Deploy;
