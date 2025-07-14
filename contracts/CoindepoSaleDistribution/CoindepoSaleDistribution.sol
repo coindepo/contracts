@@ -55,6 +55,13 @@ contract CoindepoSaleDistribution is ICoindepoSaleDistribution, AccessControl {
     /**
      * @inheritdoc ICoindepoSaleDistribution
      */
+    function phaseOneTotalX18() external view returns (uint256 phaseOneShareX18) {
+        return _phaseOneTotalX18;
+    }
+
+    /**
+     * @inheritdoc ICoindepoSaleDistribution
+     */
     function phaseOneDuration() external view returns (uint256 duration) {
         return _phaseOneDuration;
     }
@@ -326,9 +333,9 @@ contract CoindepoSaleDistribution is ICoindepoSaleDistribution, AccessControl {
             claimAmount = phaseOneTotalAmount; // phase one amount
             uint256 passedTimeInPhaseTwo = timestamp - phaseTwoStartTimestamp;
             uint256 closedWindowsInPhaseTwo = passedTimeInPhaseTwo / ONE_MONTH; // number of fully elapsed phase two windows
-            uint256 closedTimeInCurrentWindow = passedTimeInPhaseTwo % ONE_MONTH;
+            uint256 closedDaysInCurrentWindow = (passedTimeInPhaseTwo % ONE_MONTH) / ONE_DAY; // number of closed days in current window
             claimAmount += phaseTwoWindowAmount * closedWindowsInPhaseTwo; // amount for closed windows
-            claimAmount += (phaseTwoWindowAmount * closedTimeInCurrentWindow) / ONE_MONTH; // amount for closed days in current window
+            claimAmount += (phaseTwoWindowAmount * closedDaysInCurrentWindow) / (ONE_MONTH / ONE_DAY); // amount for closed days in current window
         }
         claimAmount = claimAmount <= withdrawn ? 0 : claimAmount - withdrawn;
     }
@@ -354,9 +361,11 @@ contract CoindepoSaleDistribution is ICoindepoSaleDistribution, AccessControl {
     ) {
         require(
             phaseOneTotalX18_ != 0 &&
+                phaseOneTotalX18_ <= 1e18 &&
                 phaseOneDuration_ != 0 &&
                 phaseTwoTotalWindows_ != 0 &&
                 phaseTwoWindowX18_ != 0 &&
+                phaseTwoWindowX18_ <= 1e18 &&
                 phaseTwoTotalWindows_ * phaseTwoWindowX18_ == 1e18,
             InvalidPhasesConfiguration(phaseOneTotalX18_, phaseOneDuration_, phaseTwoTotalWindows_, phaseTwoWindowX18_)
         );

@@ -10,17 +10,17 @@ interface ICoindepoSaleDistribution {
     struct CustodyPart {
         address beneficiary; ///< Address receiving claimed tokens for the custody part.
         uint256 amount; ///< Total allocation for the custody part.
+        uint256 phaseOneTotalAmount; ///< Total amount for phase one.
         uint256 phaseOneDaily; ///< Amount claimed daily during phase one.
-        uint256 phaseOneTotalAmount;
-        uint256 phaseTwoWindowAmount;
+        uint256 phaseTwoWindowAmount; ///< Amount for each window during phase two.
         uint256 withdrawn; ///< Total amount already claimed.
     }
 
     struct VestingData {
         uint256 amount; ///< Total allocation for the user.
+        uint256 phaseOneTotalAmount; ///< Total amount for phase one.
         uint256 phaseOneDaily; ///< Amount claimed daily during phase one.
-        uint256 phaseOneTotalAmount;
-        uint256 phaseTwoWindowAmount;
+        uint256 phaseTwoWindowAmount; ///< Amount for each window during phase two.
         uint256 withdrawn; ///< Total amount already claimed.
     }
 
@@ -57,6 +57,13 @@ interface ICoindepoSaleDistribution {
      */
     event VestingClaimed(address indexed user, uint256 amount);
 
+    /**
+     * @notice Indicates that phases configuration was provided with invalid values.
+     * @param phaseOneTotalX18 Total amount for phase one in X18 format.
+     * @param phaseOneDuration Duration of phase one in seconds.
+     * @param phaseTwoTotalWindows Number of vesting windows in phase two.
+     * @param phaseTwoWindowX18 Fraction (X18) of the phase two allocation for each window.
+     */
     error InvalidPhasesConfiguration(
         uint256 phaseOneTotalX18,
         uint256 phaseOneDuration,
@@ -135,6 +142,12 @@ interface ICoindepoSaleDistribution {
      * @return amount The total lock amount in tokens.
      */
     function totalLockAmount() external view returns (uint256 amount);
+
+    /**
+     * @notice Returns the total amount of tokens allocated for phase one in X18 format.
+     * @return phaseOneShareX18 The total amount of tokens allocated for phase one in X18 format.
+     */
+    function phaseOneTotalX18() external view returns (uint256 phaseOneShareX18);
 
     /**
      * @notice Returns the duration of the first phase (in seconds).
