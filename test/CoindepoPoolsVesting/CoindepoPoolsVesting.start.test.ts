@@ -28,7 +28,7 @@ describe("Method: start: ", () => {
   });
 
   async function deployFixture(): Promise<
-    DeployPoolsVestingResult & { defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct }
+    DeployPoolsVestingResult & { defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct; startTimestamp: number }
   > {
     const deployResult = await deployCoinDepoPoolsVesting(adminAccount, constructorArgs);
 
@@ -41,17 +41,19 @@ describe("Method: start: ", () => {
       vesting: 19,
     };
 
-    return { defaultPoolParams: DEFAULT_POOL_PARAMS, ...deployResult };
+    const START_TIMESTAMP = (await time.latest()) + ONE_DAY;
+
+    return { defaultPoolParams: DEFAULT_POOL_PARAMS, startTimestamp: START_TIMESTAMP, ...deployResult };
   }
 
   describe("When one of parameters is incorrect", () => {
     describe("When the caller is not the admin of the contract", () => {
       it("should revert with OwnableUnauthorizedAccount", async () => {
-        const { coinDepoPoolsVesting } = await loadFixture(deployFixture);
+        const { coinDepoPoolsVesting, startTimestamp } = await loadFixture(deployFixture);
 
         const ADMIN_ROLE = await coinDepoPoolsVesting.ADMIN_ROLE();
 
-        await expect(coinDepoPoolsVesting.connect(notAdminAccount).start())
+        await expect(coinDepoPoolsVesting.connect(notAdminAccount).start(startTimestamp))
           .to.be.revertedWithCustomError(coinDepoPoolsVesting, "AccessControlUnauthorizedAccount")
           .withArgs(notAdmin, ADMIN_ROLE);
       });
@@ -59,13 +61,15 @@ describe("Method: start: ", () => {
 
     describe("When the vesting has already started", () => {
       it("should revert with AlreadyStarted", async () => {
-        const { coinDepoPoolsVesting, coinDepoToken, defaultPoolParams } = await loadFixture(deployFixture);
+        const { coinDepoPoolsVesting, coinDepoToken, defaultPoolParams, startTimestamp } =
+          await loadFixture(deployFixture);
 
         await coinDepoToken.approve(coinDepoPoolsVesting.target, defaultPoolParams.amount);
         await coinDepoPoolsVesting.createPool(defaultPoolParams);
-        await coinDepoPoolsVesting.start();
+        await coinDepoPoolsVesting.start(startTimestamp);
+        await time.increase(ONE_DAY);
 
-        await expect(coinDepoPoolsVesting.start()).to.be.revertedWithCustomError(
+        await expect(coinDepoPoolsVesting.start(startTimestamp)).to.be.revertedWithCustomError(
           coinDepoPoolsVesting,
           "AlreadyStarted",
         );
@@ -74,9 +78,12 @@ describe("Method: start: ", () => {
 
     describe("When there are no pools created", () => {
       it("should revert with NoPools", async () => {
-        const { coinDepoPoolsVesting } = await loadFixture(deployFixture);
+        const { coinDepoPoolsVesting, startTimestamp } = await loadFixture(deployFixture);
 
-        await expect(coinDepoPoolsVesting.start()).to.be.revertedWithCustomError(coinDepoPoolsVesting, "NoPools");
+        await expect(coinDepoPoolsVesting.start(startTimestamp)).to.be.revertedWithCustomError(
+          coinDepoPoolsVesting,
+          "NoPools",
+        );
       });
     });
   });
@@ -85,7 +92,7 @@ describe("Method: start: ", () => {
     let coinDepoPoolsVesting: CoindepoPoolsVesting;
     let coinDepoToken: CoinDepoToken;
     let defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct;
-    let expectedStartedAt: bigint;
+    let startTimestamp: number;
     let result: ContractTransactionResponse;
 
     before(async () => {
@@ -93,14 +100,14 @@ describe("Method: start: ", () => {
       coinDepoPoolsVesting = snapshot.coinDepoPoolsVesting;
       coinDepoToken = snapshot.coinDepoToken;
       defaultPoolParams = snapshot.defaultPoolParams;
+      startTimestamp = snapshot.startTimestamp;
 
       await coinDepoPoolsVesting.createPool(defaultPoolParams);
       await coinDepoToken.approve(coinDepoPoolsVesting.target, defaultPoolParams.amount);
-      expectedStartedAt = BigInt(await time.latest()) + 1n;
     });
 
     it("should be success", async () => {
-      result = await coinDepoPoolsVesting.start();
+      result = await coinDepoPoolsVesting.start(startTimestamp);
     });
 
     it("should be a start status equal to expected", async () => {
@@ -110,7 +117,7 @@ describe("Method: start: ", () => {
 
     it("should be a start time equal to expected", async () => {
       const actualStartedAt = await coinDepoPoolsVesting.startedAt();
-      expect(actualStartedAt).to.equal(expectedStartedAt);
+      expect(actualStartedAt).to.equal(startTimestamp);
     });
 
     it("should change the balances of coindepo token correctly", async () => {
@@ -125,7 +132,7 @@ describe("Method: start: ", () => {
       it("Events VestingStarted", async () => {
         await expect(result)
           .to.emit(coinDepoPoolsVesting, "VestingStarted")
-          .withArgs(defaultPoolParams.amount, expectedStartedAt);
+          .withArgs(defaultPoolParams.amount, startTimestamp);
       });
     });
   });

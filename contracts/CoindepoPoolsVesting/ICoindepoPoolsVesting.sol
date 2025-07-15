@@ -83,6 +83,11 @@ interface ICoindepoPoolsVesting {
     error NoPools();
 
     /**
+     * @notice Indicates that the provided start timestamp is invalid (lt now).
+     */
+    error InvalidStartTimestamp();
+
+    /**
      * @notice Indicates that vesting has not started yet.
      */
     error NotStarted();
@@ -144,9 +149,10 @@ interface ICoindepoPoolsVesting {
      *  - The caller must approve the contract to spend at least the total required token amount.
      *  - All required tokens must be successfully transferred from the caller to the contract.
      *
+     * @param startTimestamp The timestamp when vesting starts.
      * @return startedAt_ The timestamp when vesting started.
      */
-    function start() external returns (uint256 startedAt_);
+    function start(uint256 startTimestamp) external returns (uint256 startedAt_);
 
     /**
      * @notice Creates a new vesting pool with the given parameters.

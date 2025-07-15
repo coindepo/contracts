@@ -93,11 +93,12 @@ contract CoindepoPoolsVesting is ICoindepoPoolsVesting, AccessControl {
     /**
      * @inheritdoc ICoindepoPoolsVesting
      */
-    function start() external onlyRole(ADMIN_ROLE) onlyNotStarted returns (uint256 startedAt_) {
+    function start(uint256 startTimestamp) external onlyRole(ADMIN_ROLE) onlyNotStarted returns (uint256 startedAt_) {
         uint256 totalLockAmount_ = _totalLockAmount;
         require(totalLockAmount_ != 0, NoPools());
+        require(startTimestamp >= block.timestamp, InvalidStartTimestamp());
         _started = true;
-        _startedAt = startedAt_ = block.timestamp;
+        _startedAt = startedAt_ = startTimestamp;
         coinDepoToken.transferFrom(msg.sender, address(this), totalLockAmount_);
         emit VestingStarted(totalLockAmount_, startedAt_);
     }

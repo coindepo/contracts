@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import { ContractTransactionResponse, parseEther } from "ethers";
-import { loadFixture } from "@nomicfoundation/hardhat-network-helpers";
+import { loadFixture, time } from "@nomicfoundation/hardhat-network-helpers";
 import { SignerWithAddress } from "@nomicfoundation/hardhat-ethers/signers";
 import { CoindepoPoolsVesting, ICoindepoPoolsVesting } from "@contracts";
 import { ONE_DAY, ZERO_BN } from "@test-utils";
@@ -29,7 +29,7 @@ describe("Method: batchCreatePool: ", () => {
   });
 
   async function deployFixture(): Promise<
-    DeployPoolsVestingResult & { defaultPoolsParams: ICoindepoPoolsVesting.PoolParamsStruct[] }
+    DeployPoolsVestingResult & { defaultPoolsParams: ICoindepoPoolsVesting.PoolParamsStruct[]; startTimestamp: number }
   > {
     const deployResult = await deployCoinDepoPoolsVesting(adminAccount, constructorArgs);
 
@@ -68,7 +68,9 @@ describe("Method: batchCreatePool: ", () => {
       },
     ];
 
-    return { defaultPoolsParams: DEFAULT_POOLS_PARAMS, ...deployResult };
+    const START_TIMESTAMP = (await time.latest()) + ONE_DAY;
+
+    return { defaultPoolsParams: DEFAULT_POOLS_PARAMS, startTimestamp: START_TIMESTAMP, ...deployResult };
   }
 
   describe("When one of parameters is incorrect", () => {
@@ -86,11 +88,13 @@ describe("Method: batchCreatePool: ", () => {
 
     describe("When the vesting has already started", () => {
       it("should revert with AlreadyStarted", async () => {
-        const { coinDepoPoolsVesting, coinDepoToken, defaultPoolsParams } = await loadFixture(deployFixture);
+        const { coinDepoPoolsVesting, coinDepoToken, defaultPoolsParams, startTimestamp } =
+          await loadFixture(deployFixture);
 
         await coinDepoToken.approve(coinDepoPoolsVesting.target, defaultPoolsParams[0].amount);
         await coinDepoPoolsVesting.createPool(defaultPoolsParams[0]);
-        await coinDepoPoolsVesting.start();
+        await coinDepoPoolsVesting.start(startTimestamp);
+        await time.increase(ONE_DAY);
 
         await expect(coinDepoPoolsVesting.batchCreatePool(defaultPoolsParams)).to.be.revertedWithCustomError(
           coinDepoPoolsVesting,
