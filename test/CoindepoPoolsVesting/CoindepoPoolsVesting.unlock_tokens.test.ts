@@ -31,6 +31,7 @@ describe("Method: unlockTokens: ", () => {
   async function deployFixture(): Promise<
     DeployPoolsVestingResult & {
       defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct;
+      startTimestamp: number;
       expectedPool: ICoindepoPoolsVesting.PoolStructOutput;
     }
   > {
@@ -48,9 +49,16 @@ describe("Method: unlockTokens: ", () => {
     await coinDepoToken.approve(coinDepoPoolsVesting.target, DEFAULT_POOL_PARAMS.amount);
     await coinDepoPoolsVesting.createPool(DEFAULT_POOL_PARAMS);
 
+    const START_TIMESTAMP = (await time.latest()) + ONE_DAY;
     const EXPECTED_POOL = createExpectedPool(DEFAULT_POOL_PARAMS);
 
-    return { coinDepoPoolsVesting, coinDepoToken, defaultPoolParams: DEFAULT_POOL_PARAMS, expectedPool: EXPECTED_POOL };
+    return {
+      coinDepoPoolsVesting,
+      coinDepoToken,
+      defaultPoolParams: DEFAULT_POOL_PARAMS,
+      startTimestamp: START_TIMESTAMP,
+      expectedPool: EXPECTED_POOL,
+    };
   }
 
   describe("When one of parameters is incorrect", () => {
@@ -79,9 +87,10 @@ describe("Method: unlockTokens: ", () => {
 
     describe("When the pool name is invalid", () => {
       it("should revert with InvalidPoolName", async () => {
-        const { coinDepoPoolsVesting } = await loadFixture(deployFixture);
+        const { coinDepoPoolsVesting, startTimestamp } = await loadFixture(deployFixture);
 
-        await coinDepoPoolsVesting.start();
+        await coinDepoPoolsVesting.start(startTimestamp);
+        await time.increase(ONE_DAY);
 
         await expect(
           coinDepoPoolsVesting.unlockTokens(ethers.hexlify(ethers.randomBytes(32))),
@@ -104,6 +113,7 @@ describe("Method: unlockTokens: ", () => {
     let coinDepoPoolsVesting: CoindepoPoolsVesting;
     let coinDepoToken: CoinDepoToken;
     let defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct;
+    let startTimestamp: number;
     let createdPool: ICoindepoPoolsVesting.PoolStructOutput;
     let expectedPool: ICoindepoPoolsVesting.PoolStructOutput;
     let actualAvailableUnlockAmount: bigint;
@@ -115,10 +125,11 @@ describe("Method: unlockTokens: ", () => {
       coinDepoPoolsVesting = snapshot.coinDepoPoolsVesting;
       coinDepoToken = snapshot.coinDepoToken;
       defaultPoolParams = snapshot.defaultPoolParams;
+      startTimestamp = snapshot.startTimestamp;
       createdPool = snapshot.expectedPool;
       expectedPool = [...createdPool] as ICoindepoPoolsVesting.PoolStructOutput;
 
-      await coinDepoPoolsVesting.start();
+      await coinDepoPoolsVesting.start(startTimestamp);
       await time.increase(ONE_DAY);
 
       actualAvailableUnlockAmount = await coinDepoPoolsVesting.getAvailableUnlockAmount(defaultPoolParams.poolName);
@@ -150,6 +161,7 @@ describe("Method: unlockTokens: ", () => {
     let coinDepoPoolsVesting: CoindepoPoolsVesting;
     let coinDepoToken: CoinDepoToken;
     let defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct;
+    let startTimestamp: number;
     let createdPool: ICoindepoPoolsVesting.PoolStructOutput;
     let initialUnlockAmount: bigint;
     let expectedPool: ICoindepoPoolsVesting.PoolStructOutput;
@@ -162,12 +174,13 @@ describe("Method: unlockTokens: ", () => {
       coinDepoPoolsVesting = snapshot.coinDepoPoolsVesting;
       coinDepoToken = snapshot.coinDepoToken;
       defaultPoolParams = snapshot.defaultPoolParams;
+      startTimestamp = snapshot.startTimestamp;
       createdPool = snapshot.expectedPool;
       initialUnlockAmount = createdPool[2];
       expectedPool = [...createdPool.slice(0, 6), initialUnlockAmount] as ICoindepoPoolsVesting.PoolStructOutput;
 
-      await coinDepoPoolsVesting.start();
-      await time.increase(ONE_DAY * 365);
+      await coinDepoPoolsVesting.start(startTimestamp);
+      await time.increase(ONE_DAY + ONE_DAY * 365);
 
       actualAvailableUnlockAmount = await coinDepoPoolsVesting.getAvailableUnlockAmount(defaultPoolParams.poolName);
     });
@@ -206,6 +219,7 @@ describe("Method: unlockTokens: ", () => {
     let coinDepoPoolsVesting: CoindepoPoolsVesting;
     let coinDepoToken: CoinDepoToken;
     let defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct;
+    let startTimestamp: number;
     let createdPool: ICoindepoPoolsVesting.PoolStructOutput;
     let expectedUnlockAmount: bigint;
     let expectedPool: ICoindepoPoolsVesting.PoolStructOutput;
@@ -218,14 +232,15 @@ describe("Method: unlockTokens: ", () => {
       coinDepoPoolsVesting = snapshot.coinDepoPoolsVesting;
       coinDepoToken = snapshot.coinDepoToken;
       defaultPoolParams = snapshot.defaultPoolParams;
+      startTimestamp = snapshot.startTimestamp;
       createdPool = snapshot.expectedPool;
       const initialUnlockAmount = createdPool[2];
       const monthlyUnlockAmount = createdPool[5];
       expectedUnlockAmount = initialUnlockAmount + monthlyUnlockAmount * 2n;
       expectedPool = [...createdPool.slice(0, 6), expectedUnlockAmount] as ICoindepoPoolsVesting.PoolStructOutput;
 
-      await coinDepoPoolsVesting.start();
-      await time.increase(ONE_DAY * 365 + ONE_MONTH * 2);
+      await coinDepoPoolsVesting.start(startTimestamp);
+      await time.increase(ONE_DAY + ONE_DAY * 365 + ONE_MONTH * 2);
 
       actualAvailableUnlockAmount = await coinDepoPoolsVesting.getAvailableUnlockAmount(defaultPoolParams.poolName);
     });
@@ -264,6 +279,7 @@ describe("Method: unlockTokens: ", () => {
     let coinDepoPoolsVesting: CoindepoPoolsVesting;
     let coinDepoToken: CoinDepoToken;
     let defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct;
+    let startTimestamp: number;
     let createdPool: ICoindepoPoolsVesting.PoolStructOutput;
     let expectedUnlockAmount: bigint;
     let expectedPool: ICoindepoPoolsVesting.PoolStructOutput;
@@ -276,13 +292,14 @@ describe("Method: unlockTokens: ", () => {
       coinDepoPoolsVesting = snapshot.coinDepoPoolsVesting;
       coinDepoToken = snapshot.coinDepoToken;
       defaultPoolParams = snapshot.defaultPoolParams;
+      startTimestamp = snapshot.startTimestamp;
       createdPool = snapshot.expectedPool;
       const monthlyUnlockAmount = createdPool[5];
       expectedUnlockAmount = monthlyUnlockAmount * 17n;
       expectedPool = [...createdPool.slice(0, 6), defaultPoolParams.amount] as ICoindepoPoolsVesting.PoolStructOutput;
 
-      await coinDepoPoolsVesting.start();
-      await time.increase(ONE_DAY * 365 + ONE_MONTH * 2);
+      await coinDepoPoolsVesting.start(startTimestamp);
+      await time.increase(ONE_DAY + ONE_DAY * 365 + ONE_MONTH * 2);
       await coinDepoPoolsVesting.unlockTokens(defaultPoolParams.poolName);
       await time.increase(ONE_MONTH * 17);
 
@@ -323,6 +340,7 @@ describe("Method: unlockTokens: ", () => {
     let coinDepoPoolsVesting: CoindepoPoolsVesting;
     let coinDepoToken: CoinDepoToken;
     let defaultPoolParams: ICoindepoPoolsVesting.PoolParamsStruct;
+    let startTimestamp: number;
     let createdPool: ICoindepoPoolsVesting.PoolStructOutput;
     let expectedPool: ICoindepoPoolsVesting.PoolStructOutput;
     let actualAvailableUnlockAmount: bigint;
@@ -334,11 +352,12 @@ describe("Method: unlockTokens: ", () => {
       coinDepoPoolsVesting = snapshot.coinDepoPoolsVesting;
       coinDepoToken = snapshot.coinDepoToken;
       defaultPoolParams = snapshot.defaultPoolParams;
+      startTimestamp = snapshot.startTimestamp;
       createdPool = snapshot.expectedPool;
       expectedPool = [...createdPool.slice(0, 6), defaultPoolParams.amount] as ICoindepoPoolsVesting.PoolStructOutput;
 
-      await coinDepoPoolsVesting.start();
-      await time.increase(ONE_DAY * 366 + ONE_MONTH * 19);
+      await coinDepoPoolsVesting.start(startTimestamp);
+      await time.increase(ONE_DAY + ONE_DAY * 366 + ONE_MONTH * 19);
       await coinDepoPoolsVesting.unlockTokens(defaultPoolParams.poolName);
 
       actualAvailableUnlockAmount = await coinDepoPoolsVesting.getAvailableUnlockAmount(defaultPoolParams.poolName);

@@ -53,6 +53,7 @@ describe("Method: batchUnlockTokens: ", () => {
   async function deployFixture(): Promise<
     DeployPoolsVestingResult & {
       defaultPoolsParams: ICoindepoPoolsVesting.PoolParamsStruct[];
+      startTimestamp: number;
       poolsNames: BytesLike[];
       totalLockAmount: bigint;
       expectedPools: ICoindepoPoolsVesting.PoolStructOutput[];
@@ -95,6 +96,8 @@ describe("Method: batchUnlockTokens: ", () => {
       },
     ];
 
+    const START_TIMESTAMP = (await time.latest()) + ONE_DAY;
+
     const poolsNames = DEFAULT_POOLS_PARAMS.map(({ poolName }) => poolName);
     const totalLockAmount = DEFAULT_POOLS_PARAMS.reduce((acc, { amount }) => acc + BigInt(amount), ZERO_BN);
 
@@ -107,6 +110,7 @@ describe("Method: batchUnlockTokens: ", () => {
       coinDepoPoolsVesting,
       coinDepoToken,
       defaultPoolsParams: DEFAULT_POOLS_PARAMS,
+      startTimestamp: START_TIMESTAMP,
       poolsNames,
       totalLockAmount,
       expectedPools: EXPECTED_POOLS,
@@ -142,6 +146,7 @@ describe("Method: batchUnlockTokens: ", () => {
     let coinDepoPoolsVesting: CoindepoPoolsVesting;
     let coinDepoToken: CoinDepoToken;
     let defaultPoolsParams: ICoindepoPoolsVesting.PoolParamsStruct[];
+    let startTimestamp: number;
     let poolsNames: BytesLike[];
     let totalLockAmount: bigint;
     let createdPools: ICoindepoPoolsVesting.PoolStructOutput[];
@@ -156,6 +161,7 @@ describe("Method: batchUnlockTokens: ", () => {
       coinDepoPoolsVesting = snapshot.coinDepoPoolsVesting;
       coinDepoToken = snapshot.coinDepoToken;
       defaultPoolsParams = snapshot.defaultPoolsParams;
+      startTimestamp = snapshot.startTimestamp;
       poolsNames = snapshot.poolsNames;
       totalLockAmount = snapshot.totalLockAmount;
       createdPools = snapshot.expectedPools;
@@ -164,8 +170,8 @@ describe("Method: batchUnlockTokens: ", () => {
           [...pool.slice(0, 6), defaultPoolsParams[index].amount] as ICoindepoPoolsVesting.PoolStructOutput,
       );
 
-      await coinDepoPoolsVesting.start();
-      await time.increase(ONE_DAY * 366 + ONE_MONTH * 19);
+      await coinDepoPoolsVesting.start(startTimestamp);
+      await time.increase(ONE_DAY + ONE_DAY * 366 + ONE_MONTH * 19);
 
       actualAvailableUnlockAmounts = await coinDepoPoolsVesting.getAvailableUnlockAmounts(poolsNames);
       expectedAvailableUnlockAmounts = defaultPoolsParams.map(({ amount }) => BigInt(amount));
