@@ -86,6 +86,22 @@ describe("Method: start: ", () => {
         );
       });
     });
+
+    describe("When start timestamp is less than current timestamp", () => {
+      it("should revert with InvalidStartTimestamp", async () => {
+        const { coinDepoPoolsVesting, coinDepoToken, defaultPoolParams } = await loadFixture(deployFixture);
+
+        await coinDepoToken.approve(coinDepoPoolsVesting.target, defaultPoolParams.amount);
+        await coinDepoPoolsVesting.createPool(defaultPoolParams);
+
+        const INVALID_TIMESTAMP = (await time.latest()) - ONE_DAY;
+
+        await expect(coinDepoPoolsVesting.start(INVALID_TIMESTAMP)).to.be.revertedWithCustomError(
+          coinDepoPoolsVesting,
+          "InvalidStartTimestamp",
+        );
+      });
+    });
   });
 
   describe("When all parameters correct", () => {

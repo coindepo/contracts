@@ -318,7 +318,7 @@ contract CoindepoReserves is ICoindepoReserves, AccessControl {
     function claimEarnedBonusesVesting() external onlyStarted returns (uint256 claimAmount) {
         address caller = msg.sender;
         EarnedBonusVestingData storage data = _userToEarnBonusVestingData[caller];
-        require(data.amount != 0, HasNoData());
+        require(data.amount != 0, HasNoVesting());
         claimAmount = _availableToClaim(
             data.amount,
             data.phaseOneTotalAmount,

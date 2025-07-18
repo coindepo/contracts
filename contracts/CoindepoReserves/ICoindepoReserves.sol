@@ -107,11 +107,6 @@ interface ICoindepoReserves {
     error HasNoVesting();
 
     /**
-     * @notice Indicates that the caller has no vesting or custody data available.
-     */
-    error HasNoData();
-
-    /**
      * @notice Indicates that a zero address was provided where a valid address is required.
      */
     error InvalidAddress();

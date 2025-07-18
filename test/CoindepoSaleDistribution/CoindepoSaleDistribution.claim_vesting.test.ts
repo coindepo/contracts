@@ -86,6 +86,16 @@ describe("Method: claimVesting: ", () => {
           .withArgs();
       });
     });
+
+    describe("When user has no vesting data in getter", () => {
+      it("should revert with HasNoVesting", async () => {
+        const { coindepoSaleDistribution } = await loadFixture(deployFixture);
+
+        await expect(coindepoSaleDistribution.getAvailableUserClaimAmount(notUserAccount.address))
+          .to.be.revertedWithCustomError(coindepoSaleDistribution, "HasNoVesting")
+          .withArgs();
+      });
+    });
   });
 
   describe("When all parameters correct and vesting not started ", () => {
