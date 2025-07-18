@@ -137,6 +137,12 @@ contract CoindepoSaleDistribution is ICoindepoSaleDistribution, AccessControl {
      * Requirements:
      *  - `admin_` must not be zero address.
      *  - `coinDepoToken_` must not be zero address.
+     *  - Vesting parameters must be valid:
+     *      - `phaseOneTotalX18_` > 0 and <= 1e18.
+     *      - `phaseOneDuration_` > 0.
+     *      - `phaseTwoTotalWindows_` > 0.
+     *      - `phaseTwoWindowX18_` > 0 and <= 1e18.
+     *      - (`phaseTwoTotalWindows_` * `phaseTwoWindowX18_`) == 1e18.
      *
      * @param admin_ The address to be granted admin rights.
      * @param coinDepoToken_ The ERC20 token used for distribution.
