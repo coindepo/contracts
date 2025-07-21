@@ -16,6 +16,15 @@ declare module "config" {
     readonly COINDEPO_POOLS_VESTING: {
       readonly ADMIN: null | string;
       readonly COINDEPO_TOKEN: null | string;
+      readonly POOLS: Array<{
+        readonly POOL_NAME: string;
+        readonly BENEFICIARY: string;
+        readonly AMOUNT: string | bigint;
+        readonly INITIAL_UNLOCK_X18: string | bigint;
+        readonly INITIAL_UNLOCK_DELAY: number;
+        readonly VESTING: number;
+      }>;
+      readonly START_TIMESTAMP: number;
     };
     readonly COINDEPO_SALE_DISTRIBUTION: {
       readonly ADMIN: null | string;
@@ -24,6 +33,16 @@ declare module "config" {
       readonly PHASE_ONE_DURATION: number;
       readonly PHASE_TWO_TOTAL_WINDOWS: number;
       readonly PHASE_TWO_WINDOW_X18: string | bigint;
+      readonly CUSTODY_PART: {
+        readonly BENEFICIARY: string;
+        readonly AMOUNT: string | bigint;
+      };
+      readonly VESTING_DATA_BATCH_SIZE: number;
+      readonly VESTING_DATA: Array<{
+        readonly USER: string;
+        readonly AMOUNT: string | bigint;
+      }>;
+      readonly START_TIMESTAMP: number;
     };
     readonly COINDEPO_RESERVES: {
       readonly ADMIN: null | string;
@@ -32,6 +51,20 @@ declare module "config" {
       readonly PHASE_ONE_DURATION: number;
       readonly PHASE_TWO_TOTAL_WINDOWS: number;
       readonly PHASE_TWO_WINDOW_X18: string | bigint;
+      readonly CUSTODY_PART_EARNED_BONUSES: {
+        readonly BENEFICIARY: string;
+        readonly AMOUNT: string | bigint;
+      };
+      readonly CUSTODY_PART_RESERVES: {
+        readonly BENEFICIARY: string;
+        readonly AMOUNT: string | bigint;
+      };
+      readonly EARN_BONUS_VESTING_DATA_BATCH_SIZE: number;
+      readonly EARN_BONUS_VESTING_DATA: Array<{
+        readonly USER: string;
+        readonly AMOUNT: string | bigint;
+      }>;
+      readonly START_TIMESTAMP: number;
     };
   }
 

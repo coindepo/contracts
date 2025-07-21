@@ -64,10 +64,7 @@ const config: HardhatUserConfig = {
     },
   },
   etherscan: {
-    apiKey: {
-      mainnet: EXPLORER_API_KEY.ETHERSCAN,
-      sepolia: EXPLORER_API_KEY.ETHERSCAN,
-    },
+    apiKey: EXPLORER_API_KEY.ETHERSCAN,
   },
   namedAccounts: typedNamedAccounts({
     deployer: 0,
