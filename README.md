@@ -21,25 +21,78 @@ This repo will have a code of CoinDepo Smart Contracts.
     },
     "COINDEPO_POOLS_VESTING": {
       "ADMIN": null,
-      "COINDEPO_TOKEN": null
+      "COINDEPO_TOKEN": null,
+      "POOLS": [
+        {
+          "POOL_NAME": "Liquidity",
+          "BENEFICIARY": "",
+          "AMOUNT": "",
+          "INITIAL_UNLOCK_X18": "",
+          "INITIAL_UNLOCK_DELAY": "",
+          "VESTING": ""
+        },
+        {
+          "POOL_NAME": "Team",
+          "BENEFICIARY": "",
+          "AMOUNT": "",
+          "INITIAL_UNLOCK_X18": "",
+          "INITIAL_UNLOCK_DELAY": "",
+          "VESTING": ""
+        },
+        {
+          "POOL_NAME": "Marketing",
+          "BENEFICIARY": "",
+          "AMOUNT": "",
+          "INITIAL_UNLOCK_X18": "",
+          "INITIAL_UNLOCK_DELAY": "",
+          "VESTING": ""
+        },
+        {
+          "POOL_NAME": "Charity",
+          "BENEFICIARY": "",
+          "AMOUNT": "",
+          "INITIAL_UNLOCK_X18": "",
+          "INITIAL_UNLOCK_DELAY": "",
+          "VESTING": ""
+        }
+      ],
+      "START_TIMESTAMP": ""
     },
     "COINDEPO_SALE_DISTRIBUTION": {
       "ADMIN": null,
       "COINDEPO_TOKEN": null,
-      "PHASE_ONE_TOTAL_X18": "250000000000000000",
-      "PHASE_ONE_DURATION": 7776000,
-      "PHASE_TWO_TOTAL_WINDOWS": 20,
-      "PHASE_TWO_WINDOW_X18": 50000000000000000
+      "PHASE_ONE_TOTAL_X18": "",
+      "PHASE_ONE_DURATION": "",
+      "PHASE_TWO_TOTAL_WINDOWS": "",
+      "PHASE_TWO_WINDOW_X18": "",
+      "CUSTODY_PART": {
+        "BENEFICIARY": "",
+        "AMOUNT": ""
+      },
+      "VESTING_DATA_BATCH_SIZE": "",
+      "VESTING_DATA": [],
+      "START_TIMESTAMP": ""
     },
     "COINDEPO_RESERVES": {
       "ADMIN": null,
       "COINDEPO_TOKEN": null,
-      "PHASE_ONE_TOTAL_X18": "250000000000000000",
-      "PHASE_ONE_DURATION": 7776000,
-      "PHASE_TWO_TOTAL_WINDOWS": 20,
-      "PHASE_TWO_WINDOW_X18": 50000000000000000
+      "PHASE_ONE_TOTAL_X18": "",
+      "PHASE_ONE_DURATION": "",
+      "PHASE_TWO_TOTAL_WINDOWS": "",
+      "PHASE_TWO_WINDOW_X18": "",
+      "CUSTODY_PART_EARNED_BONUSES": {
+        "BENEFICIARY": "",
+        "AMOUNT": ""
+      },
+      "CUSTODY_PART_RESERVES": {
+        "BENEFICIARY": "",
+        "AMOUNT": ""
+      },
+      "EARN_BONUS_VESTING_DATA_BATCH_SIZE": "",
+      "EARN_BONUS_VESTING_DATA": [],
+      "START_TIMESTAMP": ""
     }
-  },
+  }
   "SCRIPTS": {},
   "EXPLORER_API_KEY": {
     "ETHERSCAN": ""
