@@ -101,6 +101,8 @@ yarn verify:<NETWORK> <NAME_CONTRACT_FIRST>,<NAME_CONTRACT_SECOND>
 
 ### Tests contracts
 
+Tests must be run on a fork of the network for token related tests to pass, as they use LayerZero dependency.
+
 ```sh
 # Run Tests
 yarn test
