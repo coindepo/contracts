@@ -23,7 +23,16 @@
     "migrate:mainnet": "NODE_APP_INSTANCE=mainnet hardhat deploy --network mainnet",
     "migrate:sepolia": "NODE_APP_INSTANCE=sepolia hardhat deploy --network sepolia",
     "verify:mainnet": "NODE_APP_INSTANCE=mainnet hardhat verify-by-name --network mainnet --contracts",
-    "verify:sepolia": "NODE_APP_INSTANCE=sepolia hardhat verify-by-name --network sepolia --contracts"
+    "unlock-tokens:mainnet": "NODE_APP_INSTANCE=mainnet hardhat unlock-tokens --network mainnet",
+    "unlock-tokens:sepolia": "NODE_APP_INSTANCE=sepolia hardhat unlock-tokens --network sepolia",
+    "batch-unlock-tokens:mainnet": "NODE_APP_INSTANCE=mainnet hardhat batch-unlock-tokens --network mainnet",
+    "batch-unlock-tokens:sepolia": "NODE_APP_INSTANCE=sepolia hardhat batch-unlock-tokens --network sepolia",
+    "claim-sale-custody-part:mainnet": "NODE_APP_INSTANCE=mainnet hardhat claim-sale-custody-part --network mainnet",
+    "claim-sale-custody-part:sepolia": "NODE_APP_INSTANCE=sepolia hardhat claim-sale-custody-part --network sepolia",
+    "claim-custody-part-earned-bonuses:mainnet": "NODE_APP_INSTANCE=mainnet hardhat claim-custody-part-earned-bonuses --network mainnet",
+    "claim-custody-part-earned-bonuses:sepolia": "NODE_APP_INSTANCE=sepolia hardhat claim-custody-part-earned-bonuses --network sepolia",
+    "claim-custody-part-reserves:mainnet": "NODE_APP_INSTANCE=mainnet hardhat claim-custody-part-reserves --network mainnet",
+    "claim-custody-part-reserves:sepolia": "NODE_APP_INSTANCE=sepolia hardhat claim-custody-part-reserves --network sepolia"
   },
   "dependencies": {
     "@layerzerolabs/lz-evm-protocol-v2": "^3.0.106",
