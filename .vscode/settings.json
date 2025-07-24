@@ -1,0 +1,9 @@
+{
+    "solidity.compileUsingRemoteVersion": "v0.8.27+commit.40a35a09",
+    "wake.compiler.solc.remappings": [
+        "@layerzerolabs/=node_modules/@layerzerolabs/",
+        "@openzeppelin/=node_modules/@openzeppelin/",
+        "hardhat-deploy/=node_modules/hardhat-deploy/",
+        "hardhat/=node_modules/hardhat/"
+    ]
+}
