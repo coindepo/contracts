@@ -23,10 +23,10 @@ contract CoindepoSaleDistribution is ICoindepoSaleDistribution, AccessControl {
     uint256 private _startedAt;
     uint256 private _totalLockAmount;
 
-    uint256 private _phaseOneTotalX18;
-    uint256 private _phaseOneDuration;
-    uint256 private _phaseTwoTotalWindows;
-    uint256 private _phaseTwoWindowX18;
+    uint256 private immutable _phaseOneTotalX18;
+    uint256 private immutable _phaseOneDuration;
+    uint256 private immutable _phaseTwoTotalWindows;
+    uint256 private immutable _phaseTwoWindowX18;
 
     CustodyPart private _custodyPart;
     mapping(address user => VestingData) private _userToVestingData;
